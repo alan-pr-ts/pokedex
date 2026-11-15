@@ -1,0 +1,27 @@
+import { initState } from "./state.js";
+
+export function cleanInput(input: string): string[] {
+    const test = input.toLowerCase().split(' ').filter(word => word !== '');
+    return test;
+}
+
+export function startREPL(): void {
+    const state = initState();
+
+    state.rl.prompt();
+    state.rl.on("line", input => {
+        const words = cleanInput(input);
+
+        if (words.length > 0) {
+            const command = words[0];
+
+            if (command in state.commands)
+                state.commands[command].callback(state);
+            else
+                console.log("Unknown command");
+
+        }
+        state.rl.prompt();
+    })
+}
+
