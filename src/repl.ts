@@ -5,18 +5,18 @@ export function cleanInput(input: string): string[] {
     return test;
 }
 
-export function startREPL(): void {
+export async function startREPL(): Promise<void> {
     const state = initState();
 
     state.rl.prompt();
-    state.rl.on("line", input => {
+    state.rl.on("line", async input => {
         const words = cleanInput(input);
 
         if (words.length > 0) {
             const command = words[0];
 
-            if (command in state.commands)
-                state.commands[command].callback(state);
+            if (command in state.commands) 
+                await state.commands[command].callback(state);
             else
                 console.log("Unknown command");
 

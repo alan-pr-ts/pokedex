@@ -1,6 +1,6 @@
 import { exit } from "node:process";
 
-export function commandExit() {
+export async function commandExit(): Promise<void> {
     console.log("Closing the Pokedex... Goodbye!");
     exit(0);
 }

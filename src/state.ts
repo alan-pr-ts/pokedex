@@ -2,47 +2,64 @@ import { stdin, stdout } from "node:process";
 import { createInterface, type Interface } from "node:readline";
 import { commandExit } from "./command_exit.js";
 import { commandHelp } from "./command_help.js";
+import { commandMap, commandMapB } from "./command_map.js";
+import { PokeAPI } from "./pokeapi.js";
 
 export type State = {
-    rl: Interface;
-    commands: Record<string, CLICommand>;
+  rl: Interface;
+  commands: Record<string, CLICommand>;
+  pokeApi: PokeAPI;
+  nextLocationsURL: number;
+  prevLocationsURL: number;
 };
 
 export type CLICommand = {
-    name: string;
-    description: string;
-    callback: (state: State) => void;
+  name: string;
+  description: string;
+  callback: (state: State) => Promise<void>;
 };
 
 export function initState(): State {
-    const rl = createInterface({
-        input: stdin,
-        output: stdout,
-        prompt: "Pokedex > "
-    });
+  const rl = createInterface({
+    input: stdin,
+    output: stdout,
+    prompt: "Pokedex > ",
+  });
 
-    const commands = getCommands();
+  const commands = getCommands();
 
-    const state: State = {
-        rl: rl,
-        commands: commands,
-    };
+  const state: State = {
+    rl: rl,
+    commands: commands,
+    pokeApi: new PokeAPI(),
+    nextLocationsURL: 0,
+    prevLocationsURL: -20,
+  };
 
-    return state;
+  return state;
 }
 
 export function getCommands(): Record<string, CLICommand> {
-    return {
-        exit: {
-            name: "exit",
-            description: "Exit the Pokedex",
-            callback: commandExit,
-        },
-        help: {
-            name: "help",
-            description: "Displays a help message",
-            callback: commandHelp,
-        },
-    };
+  return {
+    exit: {
+      name: "exit",
+      description: "Exit the Pokedex",
+      callback: commandExit,
+    },
+    help: {
+      name: "help",
+      description: "Displays a help message",
+      callback: commandHelp,
+    },
+    map: {
+        name: "map",
+        description: "It displays the names of 20 location areas in the Pokemon world. Each subsequent call to map should display the next 20 locations, and so on",
+        callback: commandMap,
+    },
+    mapb: {
+        name: "mapb",
+        description: "It displays the names of 20 location areas in the Pokemon world. Each subsequent call to map should display the previous 20 locations, and so on",
+        callback: commandMapB,
+    },
+  };
 }
-
