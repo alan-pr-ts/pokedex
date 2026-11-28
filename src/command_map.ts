@@ -13,7 +13,6 @@ export async function commandMap(state: State): Promise<void> {
 
         return state.nextLocationsURL + 20;
     })(state);
-    console.log(`TEST: ${state.prevLocationsURL}`);
 }
 
 export async function commandMapB(state: State): Promise<void> {
@@ -33,6 +32,5 @@ export async function commandMapB(state: State): Promise<void> {
         state.nextLocationsURL -= 20;
         return state.prevLocationsURL - 20;
     })(state);
-    console.log(`TEST: ${state.prevLocationsURL}`);
 }
 

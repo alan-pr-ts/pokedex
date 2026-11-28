@@ -8,7 +8,7 @@
     "build": "npx tsc",
     "start": "node dist/main.js",
     "dev": "npm run build && npm run start",
-    "test": "vitest --run"
+    "test": "npx vitest"
   },
   "repository": {
     "type": "git",
@@ -25,5 +25,8 @@
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

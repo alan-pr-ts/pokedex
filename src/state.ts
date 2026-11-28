@@ -31,7 +31,7 @@ export function initState(): State {
   const state: State = {
     rl: rl,
     commands: commands,
-    pokeApi: new PokeAPI(),
+    pokeApi: new PokeAPI(300_000),
     nextLocationsURL: 0,
     prevLocationsURL: -20,
   };
