@@ -3,6 +3,7 @@ import { createInterface, type Interface } from "node:readline";
 import { commandExit } from "./command_exit.js";
 import { commandHelp } from "./command_help.js";
 import { commandMap, commandMapB } from "./command_map.js";
+import { commandExplore } from "./command_explore.js";
 import { PokeAPI } from "./pokeapi.js";
 
 export type State = {
@@ -16,7 +17,7 @@ export type State = {
 export type CLICommand = {
   name: string;
   description: string;
-  callback: (state: State) => Promise<void>;
+  callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
 export function initState(): State {
@@ -61,5 +62,11 @@ export function getCommands(): Record<string, CLICommand> {
         description: "It displays the names of 20 location areas in the Pokemon world. Each subsequent call to map should display the previous 20 locations, and so on",
         callback: commandMapB,
     },
+    explore: {
+        name: "explore",
+        description: "It displays the pokemons in each area being explored",
+        callback: commandExplore,
+    },
   };
 }
+

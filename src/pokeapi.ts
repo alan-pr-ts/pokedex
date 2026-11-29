@@ -2,9 +2,32 @@ import * as z from "zod";
 import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
-    static locationSchema = z.object({
+    static pokemonSchema = z.object({
         name: z.string(),
-        url: z.string()
+        url: z.string(),
+    });
+
+    static encounterSchema = z.object({
+        pokemon: PokeAPI.pokemonSchema,
+        version_details: z.array(
+            z.object()
+        ),
+    });
+
+    static locationSchema = z.object({
+        id: z.number(),
+        name: z.string(),
+        game_index: z.number(),
+        encounter_method_rates: z.array(
+            z.object(),
+        ),
+        location: z.object(),
+        names: z.array(
+            z.object(),
+        ),
+        pokemon_encounters: z.array(
+                PokeAPI.encounterSchema,
+        ),
     });
 
     static shallowLocationsSchema = z.object({
@@ -30,23 +53,28 @@ export class PokeAPI {
         return resp.json();
     }
 
-    async fetchLocation(locationName: string): Promise<Location> {
-        const location = this.#cache.get(locationName);
-        const cachedLocation = PokeAPI.locationSchema.safeParse(location);
+    async fetchLocation(locationName: string): Promise<Location | undefined> {
+        const cached = PokeAPI.locationSchema.safeParse(await this.#cache.get(locationName));
 
-        if (cachedLocation.success)
-            return cachedLocation.data;
+        if (cached.success) 
+            return cached.data;
 
-        const shallowLocations = await this.fetchLocations("location-area");
-        const locations = shallowLocations.results;
+        const resp = await fetch(
+            `${PokeAPI.baseURL}/location-area/${locationName}`, {
+            method: "GET",
+        });
 
-        for (const location of locations) {
-          if (locationName === location.name)
-              this.#cache.add(location.name, location);
-              return location
+        const data = await resp.json();
+        const parsedData = PokeAPI.locationSchema.safeParse(data);
+
+        if (!parsedData.success) {
+            console.log(`Location '${locationName}' not found.`);
+            return undefined;
         }
 
-        return { name: "", url: "" };
+        this.#cache.add(locationName, parsedData.data);
+
+        return parsedData.data;
     }
 
     async listMap(this: PokeAPI, offset: number): Promise<ShallowLocations> {
