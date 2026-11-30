@@ -1,14 +1,10 @@
 import * as z from "zod";
+import { pokemonSchema, urlSchema } from "./pokemon_schema.js";
 import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
-    static pokemonSchema = z.object({
-        name: z.string(),
-        url: z.string(),
-    });
-
     static encounterSchema = z.object({
-        pokemon: PokeAPI.pokemonSchema,
+        pokemon: urlSchema,
         version_details: z.array(
             z.object()
         ),
@@ -39,9 +35,11 @@ export class PokeAPI {
 
     private static readonly baseURL = "https://pokeapi.co/api/v2";
     #cache: Cache;
+    #pokedex: Record<string, Pokemon>;
 
     constructor(interval: number) {
         this.#cache = new Cache(interval);
+        this.#pokedex = {};
     }
 
     async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
@@ -97,6 +95,27 @@ export class PokeAPI {
         return shallowLocations;
     }
 
+    async catchPokemon(pokemon: string): Promise<Pokemon | undefined> {
+        const resp = await fetch(
+            `${PokeAPI.baseURL}/pokemon/${pokemon}`, {
+            method: "GET",
+        });
+
+        const data = await resp.json();
+        const parsedData = pokemonSchema.safeParse(data);
+
+        if (!parsedData.success) {
+            console.log("Pokemon not found.");
+            return undefined;
+        }
+
+        return parsedData.data;
+    }
+
+    addToPokedex(pokemon: Pokemon) {
+        this.#pokedex[pokemon.name] = pokemon;
+    }
+
     closeCache() {
         this.#cache.stopReapLoop();
     }
@@ -104,4 +123,5 @@ export class PokeAPI {
 
 export type ShallowLocations = z.infer<typeof PokeAPI.shallowLocationsSchema>;
 export type Location = z.infer<typeof PokeAPI.locationSchema>;
+export type Pokemon = z.infer<typeof pokemonSchema>;
 

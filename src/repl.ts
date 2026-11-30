@@ -1,8 +1,8 @@
 import { initState } from "./state.js";
 
 export function cleanInput(input: string): string[] {
-    const test = input.toLowerCase().split(' ').filter(word => word !== '');
-    return test;
+    const filteredInput = input.toLowerCase().split(' ').filter(word => word !== '');
+    return filteredInput;
 }
 
 export async function startREPL(): Promise<void> {

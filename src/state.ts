@@ -5,6 +5,7 @@ import { commandHelp } from "./command_help.js";
 import { commandMap, commandMapB } from "./command_map.js";
 import { commandExplore } from "./command_explore.js";
 import { PokeAPI } from "./pokeapi.js";
+import { commandCatch } from "./command_catch.js";
 
 export type State = {
   rl: Interface;
@@ -64,8 +65,13 @@ export function getCommands(): Record<string, CLICommand> {
     },
     explore: {
         name: "explore",
-        description: "It displays the pokemons in each area being explored",
+        description: "It displays the pokemons in each area being explored. It takes multiple locations as parameters.",
         callback: commandExplore,
+    },
+    catch: {
+        name: "catch",
+        description: "Try to catch a Pokemon. It takes one Pokemon name as parameter.",
+        callback: commandCatch,
     },
   };
 }

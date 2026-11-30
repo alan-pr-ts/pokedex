@@ -3,3 +3,4 @@ dist/
 tests/
 repl.log
 .nvmrc
+COMMIT_MSG.md
