@@ -120,6 +120,10 @@ export class PokeAPI {
         return this.#pokedex[pokemon];
     }
 
+    getAllPokedex(): string[] {
+        return Object.keys(this.#pokedex);
+    }
+
     closeCache() {
         this.#cache.stopReapLoop();
     }
