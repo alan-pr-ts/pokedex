@@ -116,6 +116,10 @@ export class PokeAPI {
         this.#pokedex[pokemon.name] = pokemon;
     }
 
+    getFromPokedex(pokemon: string): Pokemon | undefined {
+        return this.#pokedex[pokemon];
+    }
+
     closeCache() {
         this.#cache.stopReapLoop();
     }

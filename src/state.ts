@@ -6,6 +6,7 @@ import { commandMap, commandMapB } from "./command_map.js";
 import { commandExplore } from "./command_explore.js";
 import { PokeAPI } from "./pokeapi.js";
 import { commandCatch } from "./command_catch.js";
+import { commandInspect } from "./command_inspect.js";
 
 export type State = {
   rl: Interface;
@@ -72,6 +73,11 @@ export function getCommands(): Record<string, CLICommand> {
         name: "catch",
         description: "Try to catch a Pokemon. It takes one Pokemon name as parameter.",
         callback: commandCatch,
+    },
+    inspect: {
+        name: "inspect",
+        description: "Inspects a pokemon details only if the Pokemon have been caught.",
+        callback: commandInspect,
     },
   };
 }
